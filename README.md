@@ -25,7 +25,23 @@ We start by calibrating the raw VLA visibilities retrieved from the [NRAO Scienc
 
 ## 2. Quality Assurance (QA)
 
-After calibration, we run `sband_continuum_qa.py` to generate additional quality assurance (QA) products and assess the quality of the calibrated visibilities.
+After calibration, we run `sband_continuum_qa.py` to generate additional quality assurance (QA) products and assess the quality of the calibrated visibilities using routines from the [LocalGroup-VLALegacy ReductionPipeline](https://github.com/LocalGroup-VLALegacy/ReductionPipeline/).
+
+### Setup
+
+1. **Clone the ReductionPipeline repository**
+   ```bash
+   git clone https://github.com/LocalGroup-VLALegacy/ReductionPipeline.git
+   ```
+
+2. **Add the repository to the CASA Python path**
+
+   Add the following lines to `~/.casa/config.py`:
+   ```python
+   import sys
+   sys.path += ['/path/to/ReductionPipeline/']
+   ```
+   Replace `/path/to/ReductionPipeline/` with the actual path to the cloned repository.
 
 ### Running the QA Script
 
@@ -37,12 +53,12 @@ Replace `MS_name.ms` with the name of the calibrated Measurement Set.
 
 ### QA Products
 
-- **Quicklook continuum images** for inspecting target emission and identifying potential radio frequency interference (RFI).
-- **Calibration tables** for inspecting calibration solutions.
-- **Scan-level QA tables** exported in ECSV format.
-- **UV residual plots** for identifying unmodeled calibrator source structure.
-- **Spectral window definitions** saved in `spw_definitions.npy`.
+- **Quicklook continuum images** — dirty images for inspecting target emission and identifying potential radio frequency interference (RFI).
+- **Calibration tables** — calibration solutions exported as text files for detailed inspection.
+- **Scan-level QA tables** — diagnostic data exported in ECSV format.
+- **UV residual plots** — diagnostics for identifying unmodeled calibrator source structure.
+- **Spectral window definitions** — continuum SPW mapping saved in `spw_definitions.npy`.
 
-The additional QA products are stored in the `products/` directory.
+The additional QA products are copied to the `products/` directory.
 
-**Requirements:** The VLA calibration pipeline must have completed, including the `hifv_exportdata` task. 
+**Note:** The VLA calibration pipeline must have completed, including the `hifv_exportdata` task, before running the QA script.

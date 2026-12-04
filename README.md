@@ -140,3 +140,45 @@ This should run to completion and generate a set of HTML pages. Open the generat
 You may need to rename the `pipeline-XXXX` directory to `weblog` for the original CASA pipeline weblog to be properly embedded with the additional QA products.
 
 These interactive plots provide an expanded QA weblog for inspecting calibration solutions, visibility data, and other diagnostic products generated in the previous step.
+
+## 4. Splitting Measurement Sets
+
+After completing the calibration and quality assurance steps, we use `split.py` to split a Measurement Set into individual Measurement Sets for each field.
+
+### Configuration
+
+Edit the input parameters in `split.py`:
+
+```python
+INPUT_MS = Path('5248_all_tracks.ms')
+DATA_COLUMN = 'data'
+```
+
+- **`INPUT_MS`** — name or path of the input Measurement Set.
+- **`DATA_COLUMN`** — use `'data'` if the calibrated visibilities are already stored in the DATA column, or `'corrected'` to extract them from the CORRECTED_DATA column.
+
+### Running the Split Script
+
+Run the script in a CASA-enabled Python environment:
+
+```bash
+python split.py
+```
+
+Alternatively, execute the script within CASA:
+
+```python
+execfile('split.py')
+```
+
+### Output Products
+
+The script automatically identifies all fields in the input Measurement Set and creates a separate Measurement Set for each field while preserving the spectral windows and flag information.
+
+The output Measurement Sets follow the naming convention:
+
+```text
+<input_ms>_<field_name>_field<field_id>.ms
+```
+
+These individual Measurement Sets can then be used for subsequent imaging.

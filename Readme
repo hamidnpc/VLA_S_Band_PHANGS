@@ -1,1 +1,13 @@
+# PHANGS VLA S-band Data Calibration and Imaging
 
+We start by calibrating the raw VLA S-band visibilities retrieved 
+from the [NRAO Archive](https://data.nrao.edu/) using 
+`casa_pipescript.py`.
+
+To run the calibration, launch CASA with the pipeline enabled:
+
+    casa --pipeline
+
+Then, execute the script within CASA:
+
+    execfile('casa_pipescript.py')

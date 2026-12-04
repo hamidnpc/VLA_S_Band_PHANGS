@@ -141,9 +141,61 @@ You may need to rename the `pipeline-XXXX` directory to `weblog` for the origina
 
 These interactive plots provide an expanded QA weblog for inspecting calibration solutions, visibility data, and other diagnostic products generated in the previous step.
 
-## 4. Splitting Measurement Sets
+## 4. Combining Measurement Sets
 
-After completing the calibration and quality assurance steps, we use `split.py` to split a Measurement Set into individual Measurement Sets for each field.
+After completing the calibration and quality assurance of individual observing tracks, we use `combine.py` to concatenate the calibrated Measurement Sets from different VLA configurations (A, B, and C) into a single Measurement Set for subsequent imaging.
+
+### Configuration
+
+Edit the input parameters in `combine.py`:
+
+```python
+TARGET = 'ngc5248_all'
+OUTPUT_MS = Path('5248_all_tracks.ms')
+```
+
+Specify the input Measurement Sets and their corresponding data columns in `MS_INFO`.
+
+- **`TARGET`** — target galaxy identifier.
+- **`OUTPUT_MS`** — name of the combined Measurement Set.
+- **`MS_INFO`** — input Measurement Set paths and their corresponding data columns.
+- **`datacolumn`** — use `'corrected'` for calibrated visibilities stored in the CORRECTED_DATA column, or `'data'` if the calibrated visibilities are already stored in the DATA column.
+
+### Running the Combination Script
+
+Run the script in a CASA-enabled Python environment:
+
+```bash
+python combine.py
+```
+
+Alternatively, execute the script within CASA:
+
+```python
+execfile('combine.py')
+```
+
+### Combination Procedure
+
+- **Data column standardization** — extract the calibrated visibilities from each input Measurement Set into the DATA column of a temporary Measurement Set using CASA's `split` task.
+- **Concatenation** — combine the temporary Measurement Sets using CASA's `concat` task.
+- **Cleanup** — remove the temporary Measurement Sets after successful concatenation.
+
+The original input Measurement Sets remain unchanged.
+
+### Output Products
+
+For NGC 5248, the combined Measurement Set is:
+
+```text
+5248_all_tracks.ms
+```
+
+The combined calibrated visibilities are stored in the DATA column, ready for field splitting and joint imaging across VLA configurations.
+
+## 5. Splitting Measurement Sets
+
+After combining the calibrated observing tracks, we use `split.py` to split the combined Measurement Set into individual Measurement Sets for each field.
 
 ### Configuration
 
@@ -156,6 +208,8 @@ DATA_COLUMN = 'data'
 
 - **`INPUT_MS`** — name or path of the input Measurement Set.
 - **`DATA_COLUMN`** — use `'data'` if the calibrated visibilities are already stored in the DATA column, or `'corrected'` to extract them from the CORRECTED_DATA column.
+
+When using the output of `combine.py`, set `DATA_COLUMN = 'data'`.
 
 ### Running the Split Script
 
@@ -181,4 +235,4 @@ The output Measurement Sets follow the naming convention:
 <input_ms>_<field_name>_field<field_id>.ms
 ```
 
-These individual Measurement Sets can then be used for subsequent imaging.
+These individual Measurement Sets can then be used for subsequent imaging with CASA's `tclean` task.

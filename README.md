@@ -62,3 +62,47 @@ Replace `MS_name.ms` with the name of the calibrated Measurement Set.
 The additional QA products are copied to the `products/` directory.
 
 **Note:** The VLA calibration pipeline must have completed, including the `hifv_exportdata` task, before running the QA script.
+
+## 3. Interactive QA Plots
+
+After generating the additional QA products, we switch to a standard Python environment (outside CASA) to create interactive diagnostic plots using [QAPlotter](https://github.com/LocalGroup-VLALegacy/QAPlotter).
+
+### Setup
+
+1. **Clone and install QAPlotter**
+   ```bash
+   git clone https://github.com/LocalGroup-VLALegacy/QAPlotter.git
+   cd QAPlotter
+   pip install .
+   ```
+
+2. **Generate interactive QA plots**
+
+   In the same directory as the original pipeline run, execute the following in Python:
+
+   ```python
+   import sys
+   import qaplotter
+
+   sys.path += ['/path/to/ReductionPipeline/']
+
+   qaplotter.make_all_plots(msname='MS_name.ms')
+   ```
+
+   Replace `MS_name.ms` with the name of the calibrated Measurement Set and `/path/to/ReductionPipeline/` with the actual repository path.
+
+### Example
+
+```python
+import sys
+import qaplotter
+
+sys.path += ['/arc/home/hhassani/ReductionPipeline/ReductionPipeline-main']
+
+qaplotter.make_all_plots(
+    msname='21A-282.sb39682506.eb39997550.59415.81620832176.ms'
+)
+```
+
+These interactive plots provide an expanded QA weblog for inspecting calibration solutions, visibility data, and other diagnostic products generated in the previous step.
+

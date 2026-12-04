@@ -45,4 +45,4 @@ Replace `MS_name.ms` with the name of the calibrated Measurement Set.
 
 The additional QA products are stored in the `products/` directory.
 
-**Requirements:** The VLA calibration pipeline must have completed, including the `hifv_exportdata` task. The `lband_pipeline` package must also be installed.
+**Requirements:** The VLA calibration pipeline must have completed, including the `hifv_exportdata` task. 

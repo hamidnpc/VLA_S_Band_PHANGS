@@ -23,6 +23,34 @@ We start by calibrating the raw VLA visibilities retrieved from the [NRAO Scienc
    execfile('casa_pipescript.py')
    ```
 
+### Manual Flagging and Recalibration
+
+Based on the inspection of the pipeline weblog and interactive QA plots (Sections 2 and 3), we identify problematic spectral windows (SPWs), antennas, scans, or time ranges that require additional flagging.
+
+Manual flagging commands can be specified in a plain text file named `flag.txt`, using the CASA flagging syntax.
+
+For example, to flag the entire spectral window 31, add the following line to `flag.txt`:
+
+```text
+mode='manual' spw='31'
+```
+
+To restrict flagging to a specific calibrator:
+
+```text
+mode='manual' spw='31' field='CALIBRATOR_NAME'
+```
+
+Multiple flagging commands can be included in `flag.txt`, with one command per line.
+
+The flagging commands can be applied within CASA using:
+
+```python
+flagdata(vis='MS_name.ms', mode='list', inpfile='flag.txt')
+```
+
+If additional flagging is required for the calibrators, the calibration pipeline should be rerun with these flags applied before deriving the calibration solutions. After recalibration, repeat the QA steps described below.
+
 ## 2. Quality Assurance (QA)
 
 After calibration, we run `sband_continuum_qa.py` to generate additional quality assurance (QA) products and assess the quality of the calibrated visibilities using routines from the [LocalGroup-VLALegacy ReductionPipeline](https://github.com/LocalGroup-VLALegacy/ReductionPipeline/).
@@ -112,39 +140,3 @@ This should run to completion and generate a set of HTML pages. Open the generat
 You may need to rename the `pipeline-XXXX` directory to `weblog` for the original CASA pipeline weblog to be properly embedded with the additional QA products.
 
 These interactive plots provide an expanded QA weblog for inspecting calibration solutions, visibility data, and other diagnostic products generated in the previous step.
-
-## 4. Manual Flagging and Recalibration
-
-Based on the inspection of the pipeline weblog and interactive QA plots, we identify problematic spectral windows (SPWs), antennas, scans, or time ranges that require additional flagging.
-
-Manual flagging commands can be specified in a plain text file named `flag.txt`, using the CASA flagging syntax.
-
-### Example
-
-To flag the entire spectral window 31, add the following line to `flag.txt`:
-
-```python
-mode='manual' spw='31'
-```
-
-Additional flagging commands can be included, with one command per line.
-
-To restrict flagging to a specific calibrator:
-
-```python
-mode='manual' spw='31' field='CALIBRATOR_NAME'
-```
-
-Replace `CALIBRATOR_NAME` with the corresponding calibrator field name.
-
-### Applying the Flags
-
-The flagging commands can be applied within CASA using:
-
-```python
-flagdata(vis='MS_name.ms', mode='list', inpfile='flag.txt')
-```
-
-If the additional flagging affects calibrator data, the calibration should be repeated with these flags applied before deriving the calibration solutions.
-
-After recalibration, repeat the QA and interactive plotting steps to verify the quality of the updated calibration.
